@@ -1,0 +1,52 @@
+COMO PUBLICAR PARA ACESSAR DE QUALQUER LUGAR
+
+Esta versao e um site com servidor. Para acessar de qualquer lugar, ela precisa ficar rodando em uma hospedagem ou servidor ligado 24 horas.
+
+Requisitos:
+
+- Docker ou Node.js 24 ou mais novo.
+- HTTPS ativo no dominio.
+- Uma pasta/volume persistente para guardar o banco de dados.
+
+Passos gerais:
+
+1. Envie esta pasta para a hospedagem.
+2. Se a hospedagem aceitar Docker, use o Dockerfile incluido.
+3. Se a hospedagem rodar Node diretamente, configure o comando de inicio:
+   npm start
+4. Configure as variaveis:
+   PORT = porta informada pela hospedagem
+   DATA_DIR = caminho de uma pasta persistente para o banco, por exemplo /data
+   COOKIE_SECURE = true
+5. Monte um volume persistente no caminho definido em DATA_DIR.
+6. Abra o site pelo dominio HTTPS.
+7. No primeiro inicio, o site cria o arquivo:
+   data/credenciais-iniciais.txt
+8. Entre com o usuario de demonstracao e troque as senhas antes do uso real.
+
+Perfis do sistema:
+
+- Admin: supervisor geral, ve todas as oficinas.
+- Dono: ve somente sua oficina, equipe, aprovacoes, ponto, caixa, boletos e historico.
+- Funcionario: registra caixa, movimentacoes e boletos da propria oficina.
+- Mecanico: entra somente para bater ponto.
+
+Aprovacoes:
+
+Abertura e fechamento do caixa nao pedem senha do dono. Edicao de movimento, edicao de boleto e remocao de boleto feitas por funcionario criam uma notificacao no painel do dono. Depois que o dono aprova no login dele, a alteracao e aplicada.
+
+O painel de aprovacao mostra o antes e o depois da alteracao, para o dono saber exatamente o que vai liberar.
+
+Relatorios e backup:
+
+- O botao de relatorio baixa um PDF do dia com nome da oficina.
+- O botao de backup baixa um arquivo JSON de seguranca da oficina.
+- A restauracao de backup pede confirmacao com a palavra RESTAURAR.
+
+NF-e/DANFE:
+
+O sistema guarda chave da nota, pedido/OS, empresa e link DANFE no boleto. Para puxar DANFE automaticamente pela web em uso real, use XML, certificado digital ou integracao autorizada da oficina.
+
+Observacao importante:
+
+Se a hospedagem apagar arquivos ao reiniciar, voce precisa contratar/ativar armazenamento persistente. Sem isso, o historico pode ser perdido. A pasta que precisa ser preservada e a pasta configurada em DATA_DIR.

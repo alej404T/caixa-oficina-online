@@ -1,0 +1,9 @@
+data/*.db
+data/*.db-shm
+data/*.db-wal
+data/credenciais-iniciais.txt
+CREDENCIAIS-DEMO.txt
+*.log
+.env
+.railway/
+node_modules/

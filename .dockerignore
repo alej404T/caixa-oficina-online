@@ -1,0 +1,7 @@
+data
+node_modules
+*.zip
+*.pptx
+*.inspect.ndjson
+.git
+.env

@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#17362f" />
+    <title>Sistema de Caixa Seguro</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="auth-screen" id="authScreen">
+      <section class="auth-card" id="loginCard">
+        <div class="brand-row">
+          <div class="brand-mark">C</div>
+          <div>
+            <strong>Sistema de Caixa</strong>
+            <span>Acesso privado</span>
+          </div>
+        </div>
+        <form id="loginForm" class="form-stack">
+          <label>
+            Usuario
+            <input name="username" autocomplete="username" required placeholder="Digite seu usuario" />
+          </label>
+          <label>
+            Senha
+            <input name="password" type="password" autocomplete="current-password" required />
+          </label>
+          <button class="primary" type="submit">Entrar</button>
+          <button class="link-button" id="showResetBtn" type="button">Esqueci minha senha</button>
+        </form>
+      </section>
+
+      <section class="auth-card hidden" id="resetCard">
+        <div class="brand-row">
+          <div class="brand-mark">S</div>
+          <div>
+            <strong>Recuperar senha</strong>
+            <span>Confirme usuario e email</span>
+          </div>
+        </div>
+        <form id="resetRequestForm" class="form-stack">
+          <label>
+            Usuario
+            <input name="username" required placeholder="Seu usuario" />
+          </label>
+          <label>
+            Email cadastrado
+            <input name="email" type="email" required placeholder="email@exemplo.com" />
+          </label>
+          <button class="primary" type="submit">Solicitar troca</button>
+          <button class="link-button" id="backToLoginBtn" type="button">Voltar ao login</button>
+        </form>
+      </section>
+
+      <section class="auth-card hidden" id="passwordCard">
+        <div class="brand-row">
+          <div class="brand-mark">C</div>
+          <div>
+            <strong>Trocar senha</strong>
+            <span>Defina uma nova senha</span>
+          </div>
+        </div>
+        <form id="passwordForm" class="form-stack">
+          <label>
+            Senha atual
+            <input name="currentPassword" type="password" autocomplete="current-password" required />
+          </label>
+          <label>
+            Nova senha
+            <input name="newPassword" type="password" autocomplete="new-password" minlength="7" required />
+          </label>
+          <button class="primary" type="submit">Salvar nova senha</button>
+        </form>
+      </section>
+    </main>
+
+    <div class="app-shell hidden" id="appShell">
+      <aside class="sidebar">
+        <div class="brand-row">
+          <div class="brand-mark">C</div>
+          <div>
+            <strong>Sistema de Caixa</strong>
+            <span id="workshopLabel">Painel</span>
+          </div>
+        </div>
+        <nav class="tabs">
+          <button class="tab is-active" data-view="dashboard" type="button">Resumo</button>
+          <button class="tab workshop-tab finance-tab" data-view="caixa" type="button">Caixa</button>
+          <button class="tab workshop-tab finance-tab" data-view="boletos" type="button">Boletos</button>
+          <button class="tab workshop-tab" data-view="ponto" type="button">Ponto</button>
+          <button class="tab" data-view="historico" type="button">Historico</button>
+          <button class="tab owner-tab hidden" data-view="aprovacoes" type="button">Aprovacoes</button>
+          <button class="tab owner-tab hidden" data-view="equipe" type="button">Equipe</button>
+          <button class="tab owner-tab hidden" data-view="dados" type="button">Dados</button>
+          <button class="tab admin-tab hidden" data-view="admin" type="button">Admin</button>
+        </nav>
+        <div class="user-box">
+          <span id="userLabel">Usuario</span>
+          <button class="ghost" id="logoutBtn" type="button">Sair</button>
+        </div>
+      </aside>
+
+      <main class="content">
+        <header class="topbar">
+          <div class="topbar-title">
+            <img class="workshop-logo hidden" id="workshopLogo" src="./salviano-logo.svg" alt="Salviano Motos" />
+            <div>
+              <p class="eyebrow" id="roleLabel">Sistema seguro</p>
+              <h1 id="pageTitle">Resumo</h1>
+            </div>
+          </div>
+          <div class="status-pill" id="cashStatus">Caixa nao aberto</div>
+        </header>
+
+        <section class="view is-visible" id="dashboard">
+          <div class="admin-message hidden" id="adminMessage">
+            <h2>Painel admin</h2>
+            <p>Supervisao de todas as oficinas, usuarios, pedidos de senha e historico geral.</p>
+          </div>
+
+          <div class="metrics" id="metrics">
+            <article class="metric">
+              <span>Saldo esperado</span>
+              <strong id="metricExpected">R$ 0,00</strong>
+            </article>
+            <article class="metric">
+              <span>Dinheiro contado</span>
+              <strong id="metricCounted">R$ 0,00</strong>
+            </article>
+            <article class="metric">
+              <span>Diferenca</span>
+              <strong id="metricDifference">R$ 0,00</strong>
+            </article>
+            <article class="metric">
+              <span>Boletos em aberto</span>
+              <strong id="metricOpenBills">0</strong>
+            </article>
+          </div>
+
+          <div class="split-grid workshop-only">
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Movimentos do caixa</h2>
+                <button class="icon-btn" data-jump="caixa" type="button" title="Registrar movimento">+</button>
+              </div>
+              <div class="list" id="todayMovements"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Boletos proximos</h2>
+                <button class="icon-btn" data-jump="boletos" type="button" title="Ir para boletos">&gt;</button>
+              </div>
+              <div class="list" id="upcomingBills"></div>
+            </section>
+          </div>
+
+          <section class="panel owner-tab hidden" id="approvalPreviewPanel">
+            <div class="panel-head">
+              <h2>Pedidos aguardando</h2>
+              <button class="small-action" data-jump="aprovacoes" type="button">Ver pedidos</button>
+            </div>
+            <div class="list" id="approvalPreview"></div>
+          </section>
+        </section>
+
+        <section class="view" id="caixa">
+          <div class="split-grid">
+            <form class="panel form-stack" id="openForm">
+              <h2>Abrir caixa</h2>
+              <label>
+                Valor inicial
+                <input name="amount" inputmode="decimal" required placeholder="0,00" />
+              </label>
+              <label>
+                Observacao
+                <textarea name="note" rows="3" placeholder="Opcional"></textarea>
+              </label>
+              <button class="primary" type="submit">Abrir caixa</button>
+            </form>
+
+            <form class="panel form-stack" id="closeForm">
+              <h2>Fechar caixa</h2>
+              <div class="cash-count">
+                <label>Notas de 200<input name="n200" type="number" min="0" value="0" /></label>
+                <label>Notas de 100<input name="n100" type="number" min="0" value="0" /></label>
+                <label>Notas de 50<input name="n50" type="number" min="0" value="0" /></label>
+                <label>Notas de 20<input name="n20" type="number" min="0" value="0" /></label>
+                <label>Notas de 10<input name="n10" type="number" min="0" value="0" /></label>
+                <label>Notas de 5<input name="n5" type="number" min="0" value="0" /></label>
+                <label>Notas de 2<input name="n2" type="number" min="0" value="0" /></label>
+                <label>Moedas/outros<input name="coins" inputmode="decimal" value="0,00" /></label>
+              </div>
+              <div class="computed-total">
+                <span>Total contado</span>
+                <strong id="countPreview">R$ 0,00</strong>
+              </div>
+              <button class="primary" type="submit">Fechar caixa</button>
+            </form>
+          </div>
+
+          <form class="panel compact-form" id="movementForm">
+            <h2>Registrar movimento</h2>
+            <label>
+              Tipo
+              <select name="type">
+                <option value="entrada">Entrada</option>
+                <option value="saida">Saida</option>
+              </select>
+            </label>
+            <label>
+              Descricao
+              <input name="description" required placeholder="Ex: servico, peca, retirada" />
+            </label>
+            <label>
+              Valor
+              <input name="amount" inputmode="decimal" required placeholder="0,00" />
+            </label>
+            <button class="primary" type="submit">Salvar movimento</button>
+          </form>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Editar entradas e saidas</h2>
+              <span class="muted employee-note">Funcionario precisa de aprovacao.</span>
+            </div>
+            <div class="list" id="movementEditList"></div>
+          </div>
+        </section>
+
+        <section class="view" id="boletos">
+          <form class="panel compact-form" id="billForm">
+            <h2>Novo boleto</h2>
+            <label>
+              De quem e
+              <input name="person" required placeholder="Cliente, fornecedor ou empresa" />
+            </label>
+            <label>
+              Vencimento
+              <input name="dueDate" type="date" required />
+            </label>
+            <label>
+              Valor
+              <input name="amount" inputmode="decimal" required placeholder="0,00" />
+            </label>
+            <label>
+              Chave NF-e/DANFE
+              <input name="invoiceKey" inputmode="numeric" maxlength="60" placeholder="44 numeros" />
+            </label>
+            <label>
+              Pedido ou OS
+              <input name="purchaseOrder" placeholder="Ex: pedido 1520" />
+            </label>
+            <label>
+              Empresa da nota
+              <input name="invoiceCompany" placeholder="Fornecedor ou empresa" />
+            </label>
+            <label>
+              Data esta correta?
+              <select name="dateOk">
+                <option value="sim">Sim</option>
+                <option value="nao">Nao</option>
+              </select>
+            </label>
+            <label>
+              Nao pode atrasar?
+              <select name="mustNotDelay">
+                <option value="nao">Nao</option>
+                <option value="sim">Sim</option>
+              </select>
+            </label>
+            <label class="wide">
+              Link DANFE
+              <input name="danfeUrl" placeholder="Opcional, quando tiver link autorizado" />
+            </label>
+            <label class="wide">
+              Observacao
+              <input name="note" placeholder="Opcional" />
+            </label>
+            <button class="primary" type="submit">Salvar boleto</button>
+          </form>
+
+          <div class="toolbar">
+            <button class="filter is-active" data-filter="todos" type="button">Todos</button>
+            <button class="filter" data-filter="diario" type="button">Diarios</button>
+            <button class="filter" data-filter="pago" type="button">Pagos</button>
+            <button class="filter" data-filter="urgente" type="button">Urgentes</button>
+            <button class="filter" data-filter="critico" type="button">Nao atrasar</button>
+          </div>
+          <div class="bill-table" id="billList"></div>
+        </section>
+
+        <section class="view" id="ponto">
+          <div class="split-grid">
+            <form class="panel form-stack" id="timeClockForm">
+              <h2>Bater ponto</h2>
+              <label>
+                Tipo
+                <select name="type">
+                  <option value="entrada">Entrada</option>
+                  <option value="saida">Saida</option>
+                </select>
+              </label>
+              <label>
+                Confirme sua senha
+                <input name="password" type="password" autocomplete="current-password" required />
+              </label>
+              <label>
+                Observacao
+                <input name="note" placeholder="Opcional" />
+              </label>
+              <button class="primary" type="submit">Registrar ponto</button>
+            </form>
+
+            <section class="panel">
+              <h2>Ponto do dia</h2>
+              <div class="list" id="timeList"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="aprovacoes">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Painel do dono</p>
+              <h2>Aprovacoes pendentes</h2>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="list" id="approvalList"></div>
+          </div>
+        </section>
+
+        <section class="view" id="historico">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Registros salvos</p>
+              <h2>Historico</h2>
+            </div>
+            <a class="secondary workshop-only" id="exportLink" href="/api/export">Relatorio PDF do dia</a>
+          </div>
+          <div class="panel">
+            <div class="list history" id="historyList"></div>
+          </div>
+        </section>
+
+        <section class="view" id="equipe">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Painel do dono</p>
+              <h2>Funcionarios e senhas</h2>
+            </div>
+          </div>
+
+          <form class="panel compact-form" id="userCreateForm">
+            <h2>Novo funcionario</h2>
+            <label>Nome<input name="name" required placeholder="Nome do funcionario" /></label>
+            <label>Usuario<input name="username" required placeholder="usuario" /></label>
+            <label>Email<input name="email" type="email" required placeholder="email@exemplo.com" /></label>
+            <label>Perfil<select name="role"><option value="employee">Funcionario</option><option value="mechanic">Mecanico</option></select></label>
+            <label>Senha<input name="password" placeholder="Ex: 12345678" /></label>
+            <button class="primary" type="submit">Criar acesso</button>
+          </form>
+
+          <div class="split-grid">
+            <section class="panel">
+              <h2>Funcionarios vinculados</h2>
+              <div class="list" id="teamList"></div>
+            </section>
+            <section class="panel">
+              <h2>Pedidos de senha</h2>
+              <div class="list" id="resetRequestList"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="dados">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Seguranca local</p>
+              <h2>Backup e relatorios</h2>
+            </div>
+          </div>
+          <div class="split-grid">
+            <section class="panel form-stack">
+              <h2>Arquivos</h2>
+              <a class="secondary" href="/api/export" id="pdfReportLink">Baixar relatorio PDF</a>
+              <a class="secondary" href="/api/backup" id="backupLink">Baixar backup local</a>
+            </section>
+            <form class="panel form-stack" id="restoreForm">
+              <h2>Restaurar backup</h2>
+              <label>Arquivo de backup<input name="backupFile" type="file" accept="application/json,.json" required /></label>
+              <label>Confirmacao<input name="confirm" placeholder="Digite RESTAURAR" required /></label>
+              <button class="primary" type="submit">Restaurar dados</button>
+            </form>
+          </div>
+        </section>
+
+        <section class="view" id="admin">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Supervisor geral</p>
+              <h2>Admin</h2>
+            </div>
+          </div>
+
+          <form class="panel compact-form" id="workshopCreateForm">
+            <h2>Criar oficina e dono</h2>
+            <label>Oficina<input name="name" required placeholder="Nome da oficina" /></label>
+            <label>Dono<input name="ownerName" required placeholder="Nome do dono" /></label>
+            <label>Usuario dono<input name="username" required placeholder="usuario" /></label>
+            <label>Email<input name="email" type="email" required placeholder="email@exemplo.com" /></label>
+            <label>Senha<input name="password" placeholder="Ex: 12345678" /></label>
+            <button class="primary" type="submit">Criar oficina</button>
+          </form>
+
+          <form class="panel compact-form" id="adminUserCreateForm">
+            <h2>Criar usuario em oficina</h2>
+            <label>Oficina<select name="workshopId" id="adminWorkshopSelect"></select></label>
+            <label>Nome<input name="name" required placeholder="Nome" /></label>
+            <label>Usuario<input name="username" required placeholder="usuario" /></label>
+            <label>Email<input name="email" type="email" required placeholder="email@exemplo.com" /></label>
+            <label>Perfil<select name="role"><option value="employee">Funcionario</option><option value="mechanic">Mecanico</option><option value="owner">Dono</option></select></label>
+            <label>Senha<input name="password" placeholder="Ex: 12345678" /></label>
+            <button class="primary" type="submit">Criar usuario</button>
+          </form>
+
+          <div class="split-grid">
+            <section class="panel">
+              <h2>Oficinas</h2>
+              <div class="list" id="adminWorkshopList"></div>
+            </section>
+            <section class="panel">
+              <h2>Pedidos de senha</h2>
+              <div class="list" id="adminResetList"></div>
+            </section>
+          </div>
+
+          <div class="panel">
+            <h2>Usuarios do sistema</h2>
+            <div class="list" id="adminUserList"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <template id="emptyTemplate">
+      <div class="empty">Nenhum registro ainda.</div>
+    </template>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="./app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,14 @@
+services:
+  caixa-oficina:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: "8080"
+      DATA_DIR: "/data"
+      COOKIE_SECURE: "false"
+    volumes:
+      - caixa_oficina_data:/data
+
+volumes:
+  caixa_oficina_data:

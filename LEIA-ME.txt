@@ -1,0 +1,65 @@
+CAIXA DA OFICINA - SITE COM LOGIN
+
+O que esta versao faz:
+
+- Login privado com sessao segura.
+- Paineis separados para admin, dono da oficina, funcionario e mecanico.
+- Dono ve somente a propria oficina, equipe, aprovacoes, ponto, caixa, boletos e historico.
+- Funcionario registra caixa, entradas, saidas e boletos da propria oficina.
+- Mecanico entra apenas para bater ponto, sem acesso ao financeiro.
+- Abertura e fechamento do caixa nao pedem senha do dono, mas ficam no historico com nome e horario.
+- Edicao de movimento, edicao de boleto e remocao de boleto feitas por funcionario viram pedido para o dono aprovar no painel dele.
+- O painel de aprovacao mostra como estava antes e o que sera alterado antes do dono aprovar.
+- A demonstracao da Salvianos Motos tem identidade visual propria apos o login, sem aparecer na tela inicial.
+- Boletos separados por todos, diarios, pagos, urgentes e nao atrasar.
+- Boletos podem guardar chave NF-e/DANFE, empresa da nota, pedido/OS e link DANFE.
+- Ponto de entrada e saida com confirmacao da senha do proprio usuario.
+- Relatorio PDF do dia com nome da oficina, movimentacoes, boletos e ponto.
+- Backup local em JSON e restauracao de backup com confirmacao.
+- Banco de dados SQLite para guardar historico por anos quando a hospedagem usa volume persistente.
+- Recuperacao de senha por pedido com usuario e email cadastrado.
+
+Como testar neste computador:
+
+1. Instale Node.js 24 ou mais novo, se ainda nao tiver.
+2. Abra a pasta deste pacote.
+3. De dois cliques em "iniciar_site_caixa_oficina.bat".
+4. Abra no navegador o endereco que aparecer na tela.
+   Normalmente sera: http://127.0.0.1:8080
+5. Veja as senhas temporarias no arquivo:
+   data/credenciais-iniciais.txt
+
+Usuarios de demonstracao:
+
+- admin
+- rubian
+- arthur
+- salviano
+- lucas
+- joao
+- juan
+- branco
+- patrick
+- ze
+- espaco
+
+Senhas de demonstracao:
+
+- admin: 2389778
+- demais usuarios: 12345678
+
+Login:
+
+A tela de login nao mostra nomes de oficinas. Cada usuario entra pelo proprio usuario e senha.
+
+Importante sobre NF-e/DANFE:
+
+O sistema ja guarda chave da nota, pedido/OS, empresa e link DANFE no boleto. A busca automatica completa da DANFE pela web deve usar XML, certificado digital ou integracao autorizada da oficina.
+
+Seguranca:
+
+- Troque todas as senhas temporarias antes do uso real.
+- Use HTTPS quando estiver online.
+- Configure DATA_DIR em uma pasta/volume persistente.
+- Use o botao de backup local periodicamente.
+- Nao publique a pasta de dados como arquivo publico.

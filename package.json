@@ -1,0 +1,13 @@
+{
+  "name": "caixa-oficina-site-seguro",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Site seguro de fluxo de caixa para oficinas com login e banco SQLite.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}
